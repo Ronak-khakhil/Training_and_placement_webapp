@@ -29,10 +29,15 @@ export async function sendMail({ to, subject, text, html }) {
 
 const btn = (href, color, label) => `<a href="${esc(href)}" style="background:${color};color:#fff;padding:10px 22px;border-radius:6px;text-decoration:none;font-weight:bold">${label}</a>`;
 const SIGN = 'Training & Placement Cell, MBM University, Jodhpur';
+const getAppUrl = () => {
+  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, '');
+  if (process.env.RAILWAY_PUBLIC_DOMAIN) return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`;
+  return 'http://localhost:5173';
+};
 
 // 1) Invitation: Accept / Decline buttons only (no password yet)
 export function sendInvitationEmail({ to, company, companyId, hrName, message }) {
-  const url = process.env.APP_URL || 'http://localhost:5173';
+  const url = getAppUrl();
   const token = jwt.sign({ cid: companyId, purpose: 'invite' }, SECRET, { expiresIn: '30d' });
   const yes = `${url}/api/invite/respond?decision=accepted&token=${token}`, no = `${url}/api/invite/respond?decision=declined&token=${token}`;
   const msg = message || 'You are invited to participate in the campus placements at MBM University, Jodhpur.';
@@ -45,7 +50,7 @@ export function sendInvitationEmail({ to, company, companyId, hrName, message })
 
 // 2) After acceptance: login details so the company can fill in its details
 export function sendCredentialsEmail({ to, company, tempPassword }) {
-  const url = process.env.APP_URL || 'http://localhost:5173';
+  const url = getAppUrl();
   const text = `Thank you for accepting the placement invitation for ${company}.\n\nYour login details:\nLogin: ${url}/login\nEmail: ${to}\nPassword: ${tempPassword}\n\nNext steps: log in, open "Profile" and fill in your company details (HR name, phone, website, about), then submit your drive.\nPlease change your password after logging in.\n\nRegards,\n${SIGN}`;
   const html = `<p>Thank you for accepting the placement invitation for <b>${esc(company)}</b>.</p>
 <p><b>Your login details</b><br>Login: <a href="${esc(url)}/login">${esc(url)}/login</a><br>Email: <b>${esc(to)}</b><br>Password: <b>${esc(tempPassword)}</b></p>

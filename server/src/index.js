@@ -35,14 +35,22 @@ app.get('/api/files/:name', (req, res, next) => {
   res.sendFile(f);
 });
 
-// Serve built React app in production
+// Serve built React app in production; in dev redirect root to Vite
 const dist = path.join(dir, '..', '..', 'client', 'dist');
-if (fs.existsSync(dist)) {
+const hasDist = fs.existsSync(dist);
+if (hasDist) {
   app.use(express.static(dist));
   app.get(/^\/(?!api).*/, (req, res) => res.sendFile(path.join(dist, 'index.html')));
+} else {
+  app.get('/', (req, res) => res.redirect(process.env.APP_URL || 'http://localhost:5173'));
 }
 
 app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'Server error' }); });
 const PORT = process.env.PORT || 5000;
 ensureSeeded();
-app.listen(PORT, () => { console.log(`API running on http://localhost:${PORT}`); startInboxWatcher(); });
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(hasDist
+    ? `App + API running on http://localhost:${PORT}`
+    : `API running on http://localhost:${PORT} (open web app at http://localhost:5173)`);
+  startInboxWatcher();
+});
