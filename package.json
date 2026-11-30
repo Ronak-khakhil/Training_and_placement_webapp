@@ -4,7 +4,7 @@
   "private": true,
   "description": "Campus Placement Communication & Tracking System (React + Node.js + SQLite)",
   "scripts": {
-    "install:all": "npm --prefix server install && npm --prefix client install",
+    "install:all": "cd server && npm install && cd ../client && npm install",
     "seed": "npm --prefix server run seed",
     "dev": "concurrently -n api,web -c blue,green \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "build": "npm --prefix client run build",
