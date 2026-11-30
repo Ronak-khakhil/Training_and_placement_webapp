@@ -5,18 +5,20 @@ import { sign, auth } from '../auth.js';
 const r = Router();
 
 r.post('/register', (req, res) => {
-  const { name, email, password, roll_no, branch } = req.body;
+  const email = (req.body.email || '').trim().toLowerCase();
+  const { name, password, roll_no, branch } = req.body;
   if (!name || !email || !password || password.length < 6) return res.status(400).json({ error: 'Name, email and password (min 6 chars) required' });
-  if (db.prepare('SELECT 1 FROM users WHERE email=?').get(email.toLowerCase())) return res.status(409).json({ error: 'Email already registered' });
-  const info = db.prepare('INSERT INTO users(email,password_hash,role,name) VALUES(?,?,?,?)').run(email.toLowerCase(), bcrypt.hashSync(password, 10), 'student', name);
+  if (db.prepare('SELECT 1 FROM users WHERE email=?').get(email)) return res.status(409).json({ error: 'Email already registered' });
+  const info = db.prepare('INSERT INTO users(email,password_hash,role,name) VALUES(?,?,?,?)').run(email, bcrypt.hashSync(password, 10), 'student', name);
   db.prepare('INSERT INTO students(user_id,roll_no,branch) VALUES(?,?,?)').run(info.lastInsertRowid, roll_no || null, branch || null);
-  const u = { id: Number(info.lastInsertRowid), role: 'student', name, email: email.toLowerCase() };
+  const u = { id: Number(info.lastInsertRowid), role: 'student', name, email };
   res.json({ token: sign(u), user: u });
 });
 
 r.post('/login', (req, res) => {
-  const { email, password } = req.body;
-  const u = db.prepare('SELECT * FROM users WHERE email=?').get((email || '').toLowerCase());
+  const email = (req.body.email || '').trim().toLowerCase();
+  const { password } = req.body;
+  const u = db.prepare('SELECT * FROM users WHERE email=?').get(email);
   if (!u || !bcrypt.compareSync(password || '', u.password_hash)) return res.status(401).json({ error: 'Invalid email or password' });
   res.json({ token: sign(u), user: { id: u.id, role: u.role, name: u.name, email: u.email } });
 });

@@ -10,6 +10,7 @@ import studentRoutes from './routes/student.js';
 import inviteRoutes from './routes/invite.js';
 import { startInboxWatcher } from './utils/inbox.js';
 import { auth } from './auth.js';
+import { ensureSeeded } from './seed.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const UPLOADS = process.env.UPLOAD_DIR || path.join(dir, '..', 'uploads');
@@ -43,4 +44,5 @@ if (fs.existsSync(dist)) {
 
 app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'Server error' }); });
 const PORT = process.env.PORT || 5000;
+ensureSeeded();
 app.listen(PORT, () => { console.log(`API running on http://localhost:${PORT}`); startInboxWatcher(); });
