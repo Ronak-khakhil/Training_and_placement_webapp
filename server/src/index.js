@@ -43,4 +43,8 @@ if (fs.existsSync(dist)) {
 
 app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'Server error' }); });
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => { console.log(`API running on http://localhost:${PORT}`); startInboxWatcher(); });
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`API running on port ${PORT}`);
+  startInboxWatcher();
+});
