@@ -2,32 +2,11 @@ import bcrypt from 'bcryptjs';
 import db from './db.js';
 
 const hash = p => bcrypt.hashSync(p, 10);
-
 const addUser = (email, role, name, pw) => {
-  const ex = db.prepare(
-    'SELECT id FROM users WHERE email=?'
-  ).get(email);
-
-  const passwordHash = hash(pw);
-
-  if (ex) {
-    db.prepare(`
-      UPDATE users
-      SET password_hash = ?, role = ?, name = ?
-      WHERE id = ?
-    `).run(passwordHash, role, name, ex.id);
-
-    return ex.id;
-  }
-
-  return Number(
-    db.prepare(`
-      INSERT INTO users(email,password_hash,role,name)
-      VALUES(?,?,?,?)
-    `).run(email, passwordHash, role, name).lastInsertRowid
-  );
+  const ex = db.prepare('SELECT id FROM users WHERE email=?').get(email);
+  if (ex) return ex.id;
+  return Number(db.prepare('INSERT INTO users(email,password_hash,role,name) VALUES(?,?,?,?)').run(email, hash(pw), role, name).lastInsertRowid);
 };
-
 
 addUser('tpo@mbm.ac.in', 'tpo', 'TPO Cell MBM', 'tpo123');
 
